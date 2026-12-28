@@ -1,0 +1,105 @@
+name: Real apps
+
+# Tries winstage on apps that are not ours. Costs minutes, so a
+# person starts it. The result is the artifact and the
+# summary: an app that fails a step does not fail the job.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: real-apps
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drive:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --bin winstage
+      - name: What the machine has
+        shell: pwsh
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          "JAVA_HOME: $env:JAVA_HOME"
+          Get-Item C:\Windows\System32\notepad.exe, C:\Windows\System32\odbcad32.exe | Format-Table Name, Length
+      # A window in front, as a person at the PC would have it, and the lock
+      # timeout of an ordinary PC. What happens to them is written down.
+      - name: Watch the visible desktop
+        shell: pwsh
+        run: |
+          Add-Type -Name S -Namespace N -MemberDefinition '[DllImport("user32.dll", EntryPoint="SystemParametersInfoW", SetLastError=true)] public static extern bool Set(uint a, uint b, IntPtr v, uint f);'
+          "lock timeout set: $([N.S]::Set(0x2001, 0, [IntPtr]200000, 0))"
+          $out = (New-Item -ItemType Directory -Force real-apps-out).FullName
+          @'
+          Add-Type -AssemblyName System.Windows.Forms
+          $form = New-Object System.Windows.Forms.Form
+          $form.Text = 'user window'
+          $form.Add_Shown({ $form.Activate() })
+          [System.Windows.Forms.Application]::Run($form)
+          '@ | Set-Content "$env:RUNNER_TEMP/front.ps1"
+          $front = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-File', "$env:RUNNER_TEMP/front.ps1"
+          "FRONT=$($front.Id)" >> $env:GITHUB_ENV
+          Start-Sleep 5
+          Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-File', "$PWD/.github/real-apps/watch.ps1", "$out/watch.txt"
+          Start-Sleep 8
+          Get-Content "$out/watch.txt"
+      - name: Drive the apps
+        shell: pwsh
+        run: |
+          "$(Get-Date -Format HH:mm:ss.fff) start"
+          .github/real-apps/drive.ps1 -Winstage target\release\winstage.exe -Out real-apps-out -Label run
+          "$(Get-Date -Format HH:mm:ss.fff) end"
+      # One line means that nothing changed. The front window must still be there.
+      - name: What the visible desktop went through
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item real-apps-out/watch.txt.stop | Out-Null
+          Start-Sleep 2
+          Get-Content real-apps-out/watch.txt
+          "front window still runs: $([bool](Get-Process -Id $env:FRONT -ErrorAction SilentlyContinue))"
+          Stop-Process -Id $env:FRONT -ErrorAction SilentlyContinue
+      # The same commands with an earlier commit, in turns, on the same machine.
+      - name: Compare the times
+        shell: pwsh
+        env:
+          BASE: abe8662
+        run: |
+          git fetch --quiet --unshallow origin
+          git worktree add --quiet ../base $env:BASE
+          Push-Location ../base
+          cargo build --release --bin winstage --target-dir ../base-target
+          Pop-Location
+          foreach ($round in 1..3) {
+            .github/real-apps/drive.ps1 -Winstage ../base-target/release/winstage.exe -Out "times/before$round" -Label "before$round" -Only notepad,7-zip,keepass,unigetui
+            .github/real-apps/drive.ps1 -Winstage target/release/winstage.exe -Out "times/after$round" -Label "after$round" -Only notepad,7-zip,keepass,unigetui
+          }
+          $times = foreach ($kind in 'before', 'after') {
+            foreach ($round in 1..3) {
+              foreach ($row in Get-Content -Raw "times/$kind$round/results.json" | ConvertFrom-Json) {
+                $row.commands | Where-Object command -Like 'do *' | ForEach-Object {
+                  [pscustomobject]@{ kind = $kind; do = "$($row.app): $($_.command)"; ms = $_.ms; exit = $_.exit }
+                }
+              }
+            }
+          }
+          $times | Group-Object do | ForEach-Object {
+            $middle = { param($kind) $all = @($_.Group | Where-Object kind -EQ $kind | Sort-Object ms); $all[[int][Math]::Floor($all.Count / 2)].ms }
+            $failed = { param($kind) @($_.Group | Where-Object { $_.kind -eq $kind -and $_.exit -ne 0 }).Count }
+            '{0,6} ms before {1,6} ms after  failed {2} before {3} after  {4}' -f (& $middle 'before'), (& $middle 'after'), (& $failed 'before'), (& $failed 'after'), $_.Name
+          }
+      - name: Processes that are left
+        if: always()
+        shell: pwsh
+        run: Get-Process | Where-Object { $_.ProcessName -match 'winstage|notepad|KeePass|ILSpy|cmake|NotepadNext|javaw|UniGetUI|Terminal|OpenConsole|7zFM|odbcad' } | Format-Table Id, ProcessName, StartTime
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-apps
+          path: real-apps-out
+          retention-days: 7

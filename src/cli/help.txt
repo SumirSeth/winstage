@@ -1,0 +1,40 @@
+winstage: try out a Windows app without showing it. The app runs on a hidden
+desktop: nothing appears on screen, and mouse, keyboard and focus are left alone.
+
+  winstage open APP [ARGS]      start the app. Lists its controls, saves a picture
+  winstage do STEP|CHECK...     use it, then see what changed
+  winstage look [TEXT]          controls and picture again, or one control
+  winstage expect CHECK...      only check
+  winstage looks [STEP...]      several window sizes, light and dark, in one picture
+  winstage keep NAME            keep the picture, to compare with same:NAME later
+  winstage close                end it. Do this before you build the app again
+  winstage sessions             what is open
+  winstage run [STEP|CHECK...] -- APP [ARGS]     all in one, for scripts
+  winstage mcp                  the same sessions as tools for a coding agent
+
+STEPS
+  click:ID  double-click:ID  hover:ID      ID from the list, or the control's name
+  mouse-down:ID  focus:ID                  mouse-down does not release the button
+  set:ID=TEXT                              replaces the text. set:ID= empties it
+  type:TEXT  key:NAME                      adds at the text cursor. key:Enter, key:F5
+  scroll:DX,DY  resize:WxH                 scroll:0,-120 is one notch down
+  wait:MS  picture:NAME                    each step waits for the app by itself
+
+CHECKS
+  text:TEXT  no-text:TEXT  window:TITLE    a part is enough. Capitals count
+  control:ID  enabled:ID  disabled:ID  checked:ID  unchecked:ID  selected:ID
+  focused:ID  value:ID=TEXT  same:NAME  no-hints  running  exited:CODE
+  wait-for:CHECK                           for up to 20 s. Others get 2 s
+
+EXAMPLE
+  winstage open target\debug\app.exe
+  winstage do "set:name=Ada Lovelace" click:save text:Saved
+  winstage close
+
+An ID must match in full, with its capitals. So must a name, in any capitals:
+"click:New..." for the button New... with the ID new.
+
+Commands use the one session opened from this folder. With more, add -s NAME.
+Add --json for JSON. winstage COMMAND --help says more, also for recordings:
+flicker, frames. Exit code 0: fine, 1: a problem in the app, 2: could not run,
+3: the app touched the user's own desktop and was ended. Stop and tell them.

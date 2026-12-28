@@ -1,0 +1,259 @@
+[
+  {
+    "name": "notepad",
+    "kind": "Windows' own, Win32 with a menu bar",
+    "exe": "C:\\Windows\\System32\\notepad.exe",
+    "commands": [
+      ["look"],
+      ["do", "set:text-editor=Something else", "set:text-editor="],
+      ["do", "set:text-editor=one", "set:text-editor=two", "set:text-editor=three", "set:text-editor="],
+      ["do", "type:Hello from winstage", "value:text-editor=Hello from winstage"],
+      ["do", "key:F5"],
+      ["do", "click:Format"],
+      ["look"],
+      ["do", "click:Word Wrap"],
+      ["do", "click:Format"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "odbcad32",
+    "kind": "Windows' own, Win32 dialog with tabs",
+    "exe": "C:\\Windows\\System32\\odbcad32.exe",
+    "commands": [
+      ["look"],
+      ["do", "click:Drivers", "text:SQL Server"],
+      ["do", "click:About"],
+      ["look"],
+      ["expect", "no-hints"],
+      ["do", "click:Cancel"],
+      ["expect", "exited:0"]
+    ]
+  },
+  {
+    "name": "notepad-plus-plus",
+    "kind": "Win32, Scintilla",
+    "version": "8.9.9.1",
+    "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.x64.zip",
+    "sha256": "cbcefa34677e10fe6dd19802f7d6b3b9860cd6de62afeaae7680e09c51b47779",
+    "unpack": "zip",
+    "exe": "{dir}\\notepad++.exe",
+    "args": ["-multiInst", "-nosession", "-noPlugin", "{work}\\notes.txt"],
+    "commands": [
+      ["look"],
+      ["do", "type:pear ", "key:Ctrl+F"],
+      ["do", "type:pear", "click:Count"],
+      ["do", "set:find-what=plum", "value:find-what=plum"],
+      ["do", "set:find-what=", "value:find-what="],
+      ["look"],
+      ["do", "key:Escape", "key:Ctrl+H"],
+      ["do", "set:find-what=plum", "key:Tab", "type:cherry", "value:find-what=plum"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["do", "click:View"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["do", "key:Ctrl+H"],
+      ["expect", "text:Replace with:"],
+      ["look"],
+      ["do", "key:Escape", "type:fig "],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "7-zip",
+    "kind": "Win32, list view",
+    "version": "26.06",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+    "sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+    "unpack": "7z",
+    "exe": "{dir}\\7zFM.exe",
+    "args": ["{work}"],
+    "commands": [
+      ["look"],
+      ["expect", "text:notes.txt", "text:docs"],
+      ["do", "click:notes.txt", "click:docs", "click:notes.txt", "click:docs"],
+      ["do", "double-click:docs"],
+      ["expect", "text:inner.txt"],
+      ["do", "key:Backspace"],
+      ["do", "click:docs"],
+      ["do", "key:Enter"],
+      ["expect", "text:inner.txt"],
+      ["look"],
+      ["do", "click:Help"],
+      ["look"],
+      ["do", "click:About 7-Zip..."],
+      ["look"],
+      ["do", "click:OK"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "keepass",
+    "kind": "WinForms, .NET Framework",
+    "version": "2.62",
+    "url": "https://downloads.sourceforge.net/project/keepass/KeePass%202.x/2.62/KeePass-2.62.zip",
+    "sha256": "49b008e4ca9e9db9cb22e1173ec0f7676235b5309d7b47213cf81010cd1bbeed",
+    "unpack": "zip",
+    "exe": "{dir}\\KeePass.exe",
+    "commands": [
+      ["look"],
+      ["do", "click:Disable"],
+      ["look"],
+      ["do", "click:Tools"],
+      ["look"],
+      ["do", "click:Generate Password..."],
+      ["expect", "window:Password Generator"],
+      ["do", "set:length-of-generated=32", "value:length-of-generated=32"],
+      ["do", "set:m_numGenChars=24", "value:length-of-generated=24"],
+      ["look"],
+      ["do", "click:m_btnCancel"],
+      ["look"],
+      ["do", "click:Tools", "key:Escape", "click:View", "key:Escape"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "ilspy-wpf",
+    "kind": "WPF, .NET 8, self-contained",
+    "version": "9.1.0.7988",
+    "url": "https://github.com/icsharpcode/ILSpy/releases/download/v9.1/ILSpy_selfcontained_9.1.0.7988-x64.zip",
+    "sha256": "7685c297d4bd51630592c17d0341c4823b85771e7c0404b6a104e9644bbc650c",
+    "unpack": "zip",
+    "exe": "{dir}\\ILSpy.exe",
+    "wait": 90,
+    "commands": [
+      ["look"],
+      ["do", "click:Help"],
+      ["look"],
+      ["do", "click:About"],
+      ["look"],
+      ["do", "click:File"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "ilspy",
+    "kind": "Avalonia, .NET 10, self-contained",
+    "version": "11.3.0.10298",
+    "url": "https://github.com/icsharpcode/ILSpy/releases/download/v11.3/ILSpy_windows_selfcontained_11.3.0.10298-x64.zip",
+    "sha256": "9024b681d474f27fec90397d96d60ad466752f6f89be37be85ddb38f50431d90",
+    "unpack": "zip",
+    "exe": "{dir}\\ILSpy.exe",
+    "wait": 90,
+    "commands": [
+      ["look"],
+      ["do", "click:Help"],
+      ["look"],
+      ["do", "click:about"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "cmake-gui",
+    "kind": "Qt 6, built without accessibility",
+    "version": "4.5.2",
+    "url": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-windows-x86_64.zip",
+    "sha256": "146cb18047db605762c0ac1297fc52236d6d03ac0b866a40bbd680534d96d01d",
+    "unpack": "zip",
+    "exe": "{dir}\\cmake-4.5.2-windows-x86_64\\bin\\cmake-gui.exe",
+    "commands": [
+      ["look"],
+      ["do", "click:Advanced", "checked:Advanced"],
+      ["do", "click:Grouped", "checked:Grouped"],
+      ["do", "click:Help"],
+      ["do", "click:About"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "notepad-next",
+    "kind": "Qt 6",
+    "version": "0.15",
+    "url": "https://github.com/dail8859/NotepadNext/releases/download/v0.15/NotepadNext-v0.15-win64.zip",
+    "sha256": "148aa88d706bb67a7c1f3727953ed686204be52876336971634b0223e6ed2148",
+    "unpack": "zip",
+    "exe": "{dir}\\NotepadNext.exe",
+    "args": ["{work}\\notes.txt"],
+    "commands": [
+      ["look"],
+      ["do", "type:pear "],
+      ["do", "key:Ctrl+F"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["do", "click:Help"],
+      ["look"],
+      ["do", "key:Escape"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "jd-gui",
+    "kind": "Java Swing",
+    "version": "1.6.6",
+    "url": "https://github.com/java-decompiler/jd-gui/releases/download/v1.6.6/jd-gui-1.6.6.jar",
+    "sha256": "2c9d3efa8b06438a7284139f68f6efcbfb2a11e0b9d20a3370d50189685afc0b",
+    "unpack": "none",
+    "exe": "{java}\\bin\\javaw.exe",
+    "args": ["-jar", "{file}"],
+    "wait": 60,
+    "commands": [
+      ["look"],
+      ["do", "wait:5000"],
+      ["look"],
+      ["do", "click:Help"],
+      ["do", "key:Alt+H"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "unigetui",
+    "kind": "Avalonia, not packaged",
+    "version": "2027.1.0",
+    "url": "https://github.com/marticliment/UniGetUI/releases/download/v2027.1.0/UniGetUI.x64.zip",
+    "sha256": "c5cba7e3435b7204f54b36b6a2149b14e6a4297d37eb0fab4f8081d908b30b5c",
+    "unpack": "zip",
+    "exe": "{dir}\\UniGetUI.exe",
+    "wait": 90,
+    "commands": [
+      ["look"],
+      ["do", "wait:3000"],
+      ["look"],
+      ["do", "set:GlobalSearchBox=theme", "value:GlobalSearchBox=theme"],
+      ["do", "set:GlobalSearchBox=", "value:GlobalSearchBox="],
+      ["do", "click:SettingsNavBtn"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  },
+  {
+    "name": "windows-terminal",
+    "kind": "XAML Islands (WinUI 2), packaged app started from its zip",
+    "version": "1.25.3551.0",
+    "url": "https://github.com/microsoft/terminal/releases/download/v1.25.3551.0/Microsoft.WindowsTerminal_1.25.3551.0_x64.zip",
+    "sha256": "46ec9ce3b2a5ab413bd16136302b8213fd56a2ea7d5f94a9f6a3866ff31ede52",
+    "unpack": "zip",
+    "exe": "{dir}\\terminal-1.25.3551.0\\WindowsTerminal.exe",
+    "args": ["cmd.exe", "/k", "echo ready"],
+    "wait": 60,
+    "commands": [
+      ["look"],
+      ["do", "type:echo winstage-was-here", "key:Enter"],
+      ["look"],
+      ["do", "click:New Tab"],
+      ["look"],
+      ["expect", "no-hints"]
+    ]
+  }
+]

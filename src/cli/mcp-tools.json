@@ -1,0 +1,73 @@
+[
+  {
+    "name": "open",
+    "description": "Start a Windows app (.exe) on a hidden desktop. Names the session, and lists the controls: ID, role, \"name\", state. The session stays until close, 10 minutes without a call, or the end of this server. Opening the same file again replaces it. The app's files and registry are the real ones.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "app": { "type": "string", "description": "Path, or a name in PATH" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "env": { "type": "object", "additionalProperties": { "type": "string" } },
+        "name": { "type": "string", "description": "Session name, to run one file twice" },
+        "picture": { "type": "boolean", "description": "Also send the picture, not only its path" }
+      },
+      "required": ["app"]
+    }
+  },
+  {
+    "name": "do",
+    "description": "Use the app and check it. Says how the end differs from the start: + new, ~ changed, - gone. It does not tell what came and went between, so end the call where you want to see the state. Runs in order, and the first that fails ends it. Each step waits for the app by itself.\nSteps: click:ID double-click:ID hover:ID mouse-down:ID focus:ID set:ID=TEXT (replaces the text) type:TEXT (adds at the cursor) key:Enter scroll:0,-120 resize:WxH wait:MS picture:NAME\nChecks: text:TEXT no-text:TEXT window:TITLE control:ID enabled:ID disabled:ID checked:ID unchecked:ID selected:ID focused:ID value:ID=TEXT same:NAME no-hints running exited:CODE. A check gets 2 s, wait-for:CHECK 20 s.\nID is an ID from the list or the control's whole name. In one call, a menu is click:File, click:Open. A window that a dialog blocks can only be checked, not used. picture:NAME is saved as NAME.png in the session's folder. With checks alone, all must be true at one moment.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "For example [\"set:name=Ada L\", \"click:Save\", \"text:Saved\"]"
+        },
+        "picture": { "type": "boolean", "description": "Also send the picture, if what is drawn changed" }
+      },
+      "required": ["session", "steps"]
+    }
+  },
+  {
+    "name": "look",
+    "description": "List the controls again, with hints at layout mistakes and the path of a picture.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session": { "type": "string" },
+        "find": { "type": "string", "description": "Only the control with this ID or text, with its place" },
+        "all": { "type": "boolean", "description": "Also controls past the first 80" },
+        "sizes": { "type": "string", "description": "\"auto\" or \"480x360,1200x800\": instead send one picture of the window at these sizes, light and dark if the app can" },
+        "picture": { "type": "boolean", "description": "Also send the picture, not only its path" }
+      },
+      "required": ["session"]
+    },
+    "annotations": { "destructiveHint": false, "openWorldHint": false }
+  },
+  {
+    "name": "keep",
+    "description": "Keep the main window's picture, without dialogs, in the repository as winstage-kept/NAME.png, for the check same:NAME. Look at the picture first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "session": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["session", "name"]
+    },
+    "annotations": { "openWorldHint": false }
+  },
+  {
+    "name": "close",
+    "description": "End the app and all it started. Do this before you build it again, and when you are done.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "session": { "type": "string" } },
+      "required": ["session"]
+    },
+    "annotations": { "openWorldHint": false }
+  }
+]

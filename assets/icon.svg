@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="winstage"><defs>
+<linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f78"/><stop offset="1" stop-color="#171331"/></linearGradient>
+<linearGradient id="curtain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7d63"/><stop offset="1" stop-color="#cf2f50"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b2ff" stop-opacity=".9"/><stop offset="1" stop-color="#a08cff" stop-opacity=".25"/></linearGradient>
+<linearGradient id="window" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffedd2"/></linearGradient>
+<clipPath id="shape"><rect width="512" height="512" rx="116"/></clipPath>
+</defs>
+<g clip-path="url(#shape)">
+<rect width="512" height="512" fill="url(#back)"/>
+<ellipse cx="256" cy="426" rx="196" ry="40" fill="#ffd27a"/>
+<path d="M206 0H306L452 426H60Z" fill="url(#light)"/>
+<path d="M0 0H158C164 128 132 226 62 300C76 372 84 442 86 512H0Z" fill="url(#curtain)"/>
+<path d="M56 0H104C108 122 84 214 40 288C28 208 52 108 56 0Z" fill="#8f1d45" opacity=".55"/>
+<path d="M0 290C24 304 46 302 66 291L74 322C50 336 24 337 0 325Z" fill="#ffd27a"/>
+<g transform="matrix(-1 0 0 1 512 0)"><path d="M0 0H158C164 128 132 226 62 300C76 372 84 442 86 512H0Z" fill="url(#curtain)"/>
+<path d="M56 0H104C108 122 84 214 40 288C28 208 52 108 56 0Z" fill="#8f1d45" opacity=".55"/>
+<path d="M0 290C24 304 46 302 66 291L74 322C50 336 24 337 0 325Z" fill="#ffd27a"/></g>
+<rect x="120" y="166" width="272" height="248" rx="34" fill="#171331" opacity=".28"/>
+<rect x="120" y="156" width="272" height="248" rx="34" fill="url(#window)"/>
+<path d="M120 190a34 34 0 0 1 34-34H358a34 34 0 0 1 34 34V214H120Z" fill="#3a2f78"/>
+<circle cx="156" cy="185" r="10" fill="#ff7d63"/><circle cx="188" cy="185" r="10" fill="#ffd27a"/>
+<path d="M198 312l42 42 76-84" fill="none" stroke="#1fa971" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

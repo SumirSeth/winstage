@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --lib --test blips --test check --test dock_like --test launcher --test mcp --test recording --test swap_chain
+
+  # These open small apps on hidden desktops.
+  apps:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: ["--bin winstage", "--test cli", "--test steps --test probe_e2e --test hidden_desktop"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --bins --tests --examples
+      - run: cargo test ${{ matrix.tests }}

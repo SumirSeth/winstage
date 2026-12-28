@@ -1,0 +1,72 @@
+[package]
+name = "winstage"
+version = "0.1.0"
+edition = "2024"
+description = "Lets an agent or a script test a Windows app on a hidden desktop"
+license = "MIT"
+repository = "https://github.com/SumirSeth/winstage"
+readme = "README.md"
+keywords = ["windows", "testing", "gui", "automation", "agent"]
+categories = ["development-tools::testing", "command-line-utilities", "os::windows-apis"]
+# Remove this line to publish to crates.io.
+publish = false
+
+[dependencies]
+png = "0.18"
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Security_Authorization",
+    "Win32_System_Com",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    # For the command's way into any app. No app that embeds the library uses them.
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Xps",
+    "Win32_System_Registry",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+] }
+
+# Only the examples draw text, and only a test looks for a parent process.
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Graphics_DirectWrite",
+    "Win32_System_Diagnostics_ToolHelp",
+] }
+
+# Recording a frame takes 20 times as long without optimisation.
+[profile.dev.package.winstage]
+opt-level = 3
+
+[[example]]
+name = "hidden"
+path = "tests/support/hidden.rs"
+
+[[test]]
+name = "hidden_desktop"
+harness = false
+
+[[test]]
+name = "probe_e2e"
+harness = false
+
+[[test]]
+name = "steps"
+harness = false
+
+[[test]]
+name = "cli"
+harness = false

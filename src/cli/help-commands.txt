@@ -1,0 +1,122 @@
+winstage open [OPTIONS] APP [ARGS]
+  Starts APP, waits until it shows a window and has come to rest, then lists its
+  controls and saves a picture. It stays open until winstage close, until it
+  exits, or until no command has used it for 10 minutes.
+  A session that already runs the same file is replaced.
+  -s NAME         name of the session. Default: the app's file name
+  --env K=V       set a variable for the app. Repeat for more
+  --wait SECONDS  how long to wait for the first window. Default 20
+  --idle MINUTES  end after this long without a command. Default 10
+  --json          answer in JSON
+  Files, the registry, sound and global hotkeys are the real ones. The app cannot
+  reach the clipboard.
+
+winstage look [TEXT] [OPTIONS]
+  Lists the controls and saves a picture. If nothing was drawn since the last
+  picture, that one is named again.
+  A hint is something that looks wrong: text cut off, controls on top of each other
+  or outside the window, weak contrast. 
+  A line is: ID, role, "name", state. #email is the automation ID, the name that
+  the app's code gives the control. If several controls would get the ID email, the
+  others are email-text by their role, or email-2 if that is the same. A state of
+  the app's own that is false shows only in a look at one control.
+  The picture shows all open windows of the app at their places. With more than
+  one, the answer names those in it, and those that are not.
+  TEXT            one control, by ID or by a part of its name, with its place and
+                  a picture of it alone. If several match, lists them
+  --all           also when there are more than 80 controls
+  -s NAME         the session
+  --json          answer in JSON
+
+winstage do STEP|CHECK... [OPTIONS]
+  Does the steps and checks in order. The first that fails ends them. Then says what
+  is different from what the last command showed: + new, ~ changed, - gone. What came
+  and went in between is not told. Names a picture only if what is drawn has changed.
+  Steps: winstage --help. Quote a step that has spaces: "set:name=two words".
+  A menu takes a click for each level: click:File click:Open...
+  While a dialog blocks a window, nothing in that window can be used. Checks still
+  read it.
+  Keys: A to Z, 0 to 9, F1 to F12, Enter, Escape, Tab, Space, Backspace, Delete,
+  Insert, Home, End, PageUp, PageDown, Left, Right, Up, Down.
+  A picture:NAME is saved as NAME.png in the folder of the session, %TEMP%\winstage\
+  and the session's name. It shows the windows after the steps before it.
+  -s NAME         the session
+  --json          answer in JSON
+
+winstage expect CHECK... [OPTIONS]
+  Checks the app and changes nothing. All checks in a row must be true at the same
+  moment. One that is not true yet has 2 seconds: the app is at rest by then, so
+  this is for a file being saved or an answer from a server. wait-for:CHECK has 20.
+  A check that fails says what is there instead.
+  text:TEXT       in a name, a value or a window title. no-text: in none of them
+  value:ID=TEXT   exactly this value, or name if it has no value
+  selected:ID     a row, a tab or a radio button
+  focused:ID      the keys go to it
+  same:NAME       the main window looks like the picture kept with winstage keep.
+                  The text cursor does not count. Shows where it differs
+  no-hints        nothing that look would give a hint about
+  exited:CODE     also after the app has ended
+  -s NAME         the session
+  --json          answer in JSON
+
+winstage keep NAME [OPTIONS]
+  Keeps the picture of the main window in winstage-kept\NAME.png, at the top of the
+  git repository or else in the folder of the session. Look at it before you trust
+  it. Replaces one of the same name, and says if that was different. Dialogs and
+  menus in front are not in it.
+  -s NAME         the session
+  --json          answer in JSON
+
+winstage looks [STEP|CHECK...] [OPTIONS]
+  Shows the window at several sizes side by side, in one picture or as few as keep
+  it readable. The steps are done again before each. The size is put back after it.
+  Light and dark: only if the app has the library and handles Action::Theme.
+  The display scale cannot be changed for one app alone, so it stays as it is.
+  --sizes WxH,...  default: two thirds of the size now, that size, and 1.5 times it
+  -s NAME         the session
+  --json          answer in JSON
+
+winstage close [NAME...] [--all]
+  Ends the app at once, with everything it started. Its pictures stay for a day.
+  If the app has ended by itself, says so. An exit code other than 0 is a problem.
+  --all           every session, also those from other folders
+
+winstage sessions [--json]
+  Lists the sessions that are open, from every folder.
+
+winstage run [OPTIONS] [STEP|CHECK...] -- APP [ARGS]
+  Opens the app, does the steps and checks, ends it, and saves a report. For scripts.
+  --steps FILE       more steps from a UTF-8 file, one a line. Skips empty lines and #
+  --flicker          record every frame, and look for what appears or vanishes for a
+                     frame or two. Needs an app with the winstage library in it.
+                     Takes the options of winstage flicker too
+  --record           only record
+  --timeout SECONDS  end the app after this long. Default 60
+  --env K=V          set a variable for the app. Repeat for more
+  --out DIR          a new or empty folder for the files. Default: a fresh folder in
+                     target\winstage, or in the temp folder if there is no target here
+  --json             answer in JSON. result.json in the folder has the same
+
+winstage mcp
+  A server for coding agents, over the Model Context Protocol on stdin and stdout.
+  An agent's program starts it: docs/agents.md says how to add it there. Its tools
+  are open, do, look, keep and close, on the same sessions as these commands. The
+  sessions it has opened end with it.
+
+winstage flicker RECORDING [OPTIONS]
+  Looks for flickers in a recording.wsr of winstage run. A flicker is both short in
+  time and in frames. One is reported from its first frame to the first after it.
+  --max-frames N     longest to report, in frames. Default 2
+  --max-ms N         longest to report, in milliseconds. Default 50. Raise it for an
+                     app that draws slower than 40 times a second
+  --min-pixels N     smallest to report. Default 400
+  --tolerance N      colour difference to ignore, 0 to 255. Default 2
+  --ignore X,Y,W,H   leave out a part of the screen, in pixels. Repeat for more
+  --json             answer in JSON
+
+winstage frames RECORDING --around N | --from N --to N [OPTIONS]
+  Puts frames of a recording side by side in one picture.
+  --around N         frame N, with two before and two after it
+  --full             whole frames. Default: only the part that changes, enlarged
+  --out FILE.png     default: next to the recording
+  --json             answer in JSON

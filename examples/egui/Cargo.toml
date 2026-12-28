@@ -1,0 +1,20 @@
+[package]
+name = "egui-example"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# A package of its own, so that winstage and its tests do not depend on egui.
+[workspace]
+
+[features]
+winstage = ["dep:winstage", "dep:raw-window-handle"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow"] }
+raw-window-handle = { version = "0.6", optional = true }
+winstage = { path = "../..", optional = true }
+
+# Recording a frame takes 20 times as long without optimisation.
+[profile.dev.package.winstage]
+opt-level = 3
